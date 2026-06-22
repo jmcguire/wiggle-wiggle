@@ -318,10 +318,26 @@ def find_wigglegrams(thresh: int) -> list[list[HashedImage]]:
     for i in range(1, len(date_sorted)):
         # TODO: good way of specifying what hash to use
         # also don't do extra work even if it's not much
-        path_current, hash_current = date_sorted[i].best_version()
-        path_last, hash_last = date_sorted[i - 1].best_version()
 
-        dist = hash_current.perceptual - hash_last.perceptual
+        try:
+            path_current, hash_current = date_sorted[i].best_version()
+            path_last, hash_last = date_sorted[i - 1].best_version()
+
+            if (
+                hash_current is None
+                or hash_last is None
+                or hash_current.perceptual is None
+                or hash_last.perceptual is None
+            ):
+                continue
+
+            dist = hash_current.perceptual - hash_last.perceptual
+
+        except Exception as e:
+            print(f"Skipping bad image pair: {e}")
+            continue
+
+
         if closest_non_zero_dist is None or closest_non_zero_dist > dist:
             closest_non_zero_dist = dist
         if furthest_dist is None or furthest_dist < dist:
